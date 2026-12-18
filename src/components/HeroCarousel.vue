@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, ChevronLeft, ChevronRight, ShoppingBag } from 'lucide-vue-next'
+import { ArrowRight, Check, ChevronLeft, ChevronRight, ShoppingBag } from 'lucide-vue-next'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import WhatsappIcon from '@/components/WhatsAppIcon.vue'
 import { useCartStore } from '@/stores/cart'
@@ -15,7 +15,8 @@ interface CarouselSlide {
   id: string
   eyebrow: string
   title: string
-  subtitle: string
+  meta?: string
+  subtitle?: string
   ctaLabel: string
   ctaAction: 'product' | 'whatsapp'
   image?: string
@@ -30,7 +31,10 @@ const activeSlide = ref(0)
 const isPaused = ref(false)
 const touchStartX = ref<number | null>(null)
 const prefersReducedMotion = ref(false)
+const addedProductId = ref<string | null>(null)
+
 let autoplayTimer: ReturnType<typeof setInterval> | null = null
+let addedTimer: ReturnType<typeof setTimeout> | null = null
 
 const isLoadingInitial = computed(
   () => !catalog.initialized && catalog.activeProducts.length === 0,
@@ -39,9 +43,7 @@ const isLoadingInitial = computed(
 const heroProduct = computed(() => catalog.heroProduct ?? catalog.activeProducts[0] ?? null)
 
 const secondaryProduct = computed(
-  () =>
-    catalog.activeProducts.find((p) => p.id !== heroProduct.value?.id) ??
-    null,
+  () => catalog.activeProducts.find((p) => p.id !== heroProduct.value?.id) ?? null,
 )
 
 const carouselSlides = computed<CarouselSlide[]>(() => {
@@ -52,12 +54,12 @@ const carouselSlides = computed<CarouselSlide[]>(() => {
       id: `hero-${heroProduct.value.id}`,
       eyebrow: heroProduct.value.badge || 'Destaque da semana',
       title: heroProduct.value.name,
-      subtitle: `${heroProduct.value.brand} · ${heroProduct.value.spec_label}. Originais e lacrados com retirada rápida ou entrega.`,
+      meta: `${heroProduct.value.brand} · ${heroProduct.value.spec_label}`,
       ctaLabel: 'Ver produto',
       ctaAction: 'product',
       image: heroProduct.value.image_url,
       product: heroProduct.value,
-      accentClass: 'from-zinc-950/95 via-zinc-950/80 to-zinc-950/30',
+      accentClass: 'from-zinc-950/90 via-zinc-950/55 to-zinc-950/15',
     })
   }
 
@@ -66,12 +68,12 @@ const carouselSlides = computed<CarouselSlide[]>(() => {
       id: `second-${secondaryProduct.value.id}`,
       eyebrow: secondaryProduct.value.badge || 'Alta procura',
       title: secondaryProduct.value.name,
-      subtitle: `${secondaryProduct.value.brand} · ${secondaryProduct.value.spec_label}. Monte seu carrinho e feche em segundos no WhatsApp.`,
+      meta: `${secondaryProduct.value.brand} · ${secondaryProduct.value.spec_label}`,
       ctaLabel: 'Ver produto',
       ctaAction: 'product',
       image: secondaryProduct.value.image_url,
       product: secondaryProduct.value,
-      accentClass: 'from-emerald-950/95 via-emerald-950/80 to-zinc-950/30',
+      accentClass: 'from-emerald-950/90 via-emerald-950/55 to-zinc-950/15',
     })
   }
 
@@ -79,12 +81,11 @@ const carouselSlides = computed<CarouselSlide[]>(() => {
     id: 'free-shipping',
     eyebrow: 'Vantagem direta',
     title: `Frete grátis a partir de ${formatCurrency(STORE_CONFIG.freeShippingMin)}`,
-    subtitle:
-      'Escolha seus suplementos sem cadastro burocrático e combine entrega ou retirada direto no WhatsApp.',
+    subtitle: 'Monte seu carrinho sem cadastro e combine entrega ou retirada direto no WhatsApp.',
     ctaLabel: 'Chamar no WhatsApp',
     ctaAction: 'whatsapp',
     image: heroProduct.value?.image_url,
-    accentClass: 'from-zinc-950/95 via-zinc-900/90 to-emerald-950/60',
+    accentClass: 'from-zinc-950/92 via-emerald-950/75 to-emerald-950/25',
   })
 
   return slides
@@ -100,6 +101,21 @@ watch(
     if (activeSlide.value >= len) activeSlide.value = 0
   },
 )
+
+function hasDiscount(product: ProductItem) {
+  return Boolean(product.original_price && Number(product.original_price) > Number(product.price))
+}
+
+function handleQuickAdd(product: ProductItem) {
+  cart.addItem(product)
+  addedProductId.value = product.id
+
+  if (addedTimer) clearTimeout(addedTimer)
+  addedTimer = setTimeout(() => {
+    addedProductId.value = null
+    addedTimer = null
+  }, 1400)
+}
 
 function startAutoplay() {
   stopAutoplay()
@@ -157,6 +173,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   stopAutoplay()
+  if (addedTimer) clearTimeout(addedTimer)
 })
 
 const whatsappUrl = buildGeneralWhatsappUrl()
@@ -167,15 +184,16 @@ const whatsappUrl = buildGeneralWhatsappUrl()
   <section
     v-if="isLoadingInitial"
     aria-label="Carregando destaques"
-    class="min-h-104 animate-pulse rounded-3xl bg-zinc-900/90 p-8 lg:min-h-116 lg:p-16"
+    class="min-h-[480px] animate-pulse rounded-3xl bg-zinc-900/90 p-6 sm:min-h-[540px] sm:p-12 lg:min-h-[580px] lg:p-16"
   >
-    <div class="flex h-full max-w-xl flex-col justify-center gap-4 pt-12">
+    <div class="flex h-full min-h-[380px] max-w-xl flex-col justify-end gap-5 sm:justify-center">
       <div class="h-6 w-36 rounded-full bg-white/10" />
-      <div class="h-12 w-3/4 rounded-xl bg-white/15" />
-      <div class="h-5 w-full rounded-lg bg-white/10" />
-      <div class="mt-4 flex gap-3">
-        <div class="h-12 w-44 rounded-full bg-emerald-500/30" />
-        <div class="h-12 w-36 rounded-full bg-white/10" />
+      <div class="h-12 w-4/5 rounded-xl bg-white/15 sm:h-14" />
+      <div class="h-5 w-2/3 rounded-lg bg-white/10" />
+      <div class="h-9 w-36 rounded-lg bg-white/15" />
+      <div class="mt-2 flex gap-3">
+        <div class="h-12 w-40 rounded-full bg-emerald-500/30" />
+        <div class="h-12 w-12 rounded-full bg-white/10" />
       </div>
     </div>
   </section>
@@ -186,7 +204,7 @@ const whatsappUrl = buildGeneralWhatsappUrl()
     aria-roledescription="carousel"
     aria-label="Destaques da loja"
     tabindex="0"
-    class="relative touch-pan-y overflow-hidden rounded-3xl bg-zinc-950 shadow-md outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40"
+    class="group relative min-h-[480px] touch-pan-y overflow-hidden rounded-3xl bg-zinc-950 shadow-sm outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 sm:min-h-[540px] lg:min-h-[580px]"
     @mouseenter="isPaused = true"
     @mouseleave="isPaused = false"
     @focusin="isPaused = true"
@@ -205,119 +223,167 @@ const whatsappUrl = buildGeneralWhatsappUrl()
       leave-from-class="opacity-100"
       leave-to-class="opacity-0"
     >
-      <div :key="currentSlide.id" class="relative min-h-104 lg:min-h-116">
+      <div
+        :key="currentSlide.id"
+        class="relative min-h-[480px] sm:min-h-[540px] lg:min-h-[580px]"
+      >
         <img
           v-if="currentSlide.image"
           :src="currentSlide.image"
           :alt="currentSlide.title"
           :loading="activeSlide === 0 ? 'eager' : 'lazy'"
           :fetchpriority="activeSlide === 0 ? 'high' : 'auto'"
-          class="absolute inset-0 h-full w-full object-cover opacity-75"
+          class="absolute inset-0 h-full w-full object-cover object-center opacity-90 transition-transform duration-700 ease-out group-hover:motion-safe:scale-[1.02] sm:object-[68%_center]"
         />
+
+        <!-- Gradientes: protegem o texto sem apagar o produto à direita -->
         <div class="absolute inset-0 bg-linear-to-r" :class="currentSlide.accentClass" />
-
         <div
-          class="relative flex min-h-104 flex-col justify-center gap-5 px-6 pt-12 pb-16 sm:px-18 lg:min-h-116 lg:max-w-2xl lg:px-20"
+          class="absolute inset-0 bg-linear-to-t from-zinc-950/75 via-zinc-950/15 to-zinc-950/10"
+        />
+
+        <!-- Conteúdo com respiro vertical e lateral -->
+        <div
+          class="relative z-10 flex min-h-[480px] flex-col justify-end px-6 pt-16 pb-20 sm:min-h-[540px] sm:justify-center sm:px-12 sm:pt-16 sm:pb-24 lg:min-h-[580px] lg:px-16"
         >
-          <span
-            class="w-fit rounded-full bg-emerald-500/20 px-3.5 py-1 text-xs font-extrabold tracking-wider text-emerald-300 uppercase backdrop-blur-xs"
-          >
-            {{ currentSlide.eyebrow }}
-          </span>
-
-          <h1 class="text-3xl leading-[1.08] font-extrabold tracking-tight text-white sm:text-5xl">
-            {{ currentSlide.title }}
-          </h1>
-
-          <p class="max-w-lg text-sm leading-relaxed text-zinc-200 sm:text-base">
-            {{ currentSlide.subtitle }}
-          </p>
-
-          <div class="flex flex-wrap items-center gap-3 pt-2">
-            <a
-              v-if="currentSlide.ctaAction === 'whatsapp'"
-              :href="whatsappUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-[#25D366] px-6 py-3 text-sm font-extrabold text-white transition hover:bg-[#20bd5a] active:scale-[0.98]"
+          <div class="max-w-xl space-y-6">
+            <span
+              class="inline-flex w-fit items-center rounded-full border border-emerald-400/25 bg-emerald-500/15 px-3.5 py-1.5 text-[11px] font-extrabold tracking-widest text-emerald-300 uppercase backdrop-blur-xs"
             >
-              <WhatsappIcon class="h-5 w-5" />
-              <span>{{ currentSlide.ctaLabel }}</span>
-            </a>
+              {{ currentSlide.eyebrow }}
+            </span>
 
-            <template v-else-if="currentSlide.product">
-              <RouterLink
-                :to="`/produto/${currentSlide.product.slug}`"
-                class="inline-flex min-h-12 items-center gap-2 rounded-full bg-emerald-500 px-6 py-3 text-sm font-extrabold text-zinc-950 transition hover:bg-emerald-400 active:scale-[0.98]"
+            <div class="space-y-3">
+              <h1
+                class="text-4xl leading-[1.06] font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl"
               >
+                {{ currentSlide.title }}
+              </h1>
+
+              <p
+                v-if="currentSlide.meta"
+                class="text-base font-medium tracking-tight text-zinc-200/90 sm:text-lg"
+              >
+                {{ currentSlide.meta }}
+              </p>
+
+              <p
+                v-if="currentSlide.subtitle"
+                class="max-w-md text-sm leading-relaxed text-zinc-200/90 sm:text-base"
+              >
+                {{ currentSlide.subtitle }}
+              </p>
+            </div>
+
+            <!-- Preço separado do botão -->
+            <div v-if="currentSlide.product" class="flex items-baseline gap-3">
+              <p class="text-3xl font-black tracking-tight text-white sm:text-4xl">
+                {{ formatCurrency(currentSlide.product.price) }}
+              </p>
+              <span
+                v-if="hasDiscount(currentSlide.product) && currentSlide.product.original_price"
+                class="text-sm font-semibold text-zinc-400 line-through"
+              >
+                {{ formatCurrency(currentSlide.product.original_price) }}
+              </span>
+            </div>
+
+            <!-- Ações sem briga visual -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a
+                v-if="currentSlide.ctaAction === 'whatsapp'"
+                :href="whatsappUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-[#25D366] px-7 py-3 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#20bd5a] active:scale-[0.98]"
+              >
+                <WhatsappIcon class="h-5 w-5" />
                 <span>{{ currentSlide.ctaLabel }}</span>
-                <span>· {{ formatCurrency(currentSlide.product.price) }}</span>
-              </RouterLink>
+              </a>
 
-              <button
-                type="button"
-                class="inline-flex min-h-12 w-12 items-center justify-center rounded-full bg-white text-zinc-900 shadow-xs transition hover:bg-emerald-50 hover:text-emerald-700 active:scale-[0.96]"
-                aria-label="Adicionar destaque ao carrinho"
-                title="Adicionar ao carrinho"
-                @click="cart.addItem(currentSlide.product)"
+              <template v-else-if="currentSlide.product">
+                <RouterLink
+                  :to="`/produto/${currentSlide.product.slug}`"
+                  class="inline-flex min-h-12 items-center justify-center rounded-full bg-emerald-500 px-7 py-3 text-sm font-extrabold text-zinc-950 shadow-xs transition hover:bg-emerald-400 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:outline-none"
+                >
+                  {{ currentSlide.ctaLabel }}
+                </RouterLink>
+
+                <button
+                  type="button"
+                  class="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-md transition hover:border-white/40 hover:bg-white/20 active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
+                  :aria-label="
+                    addedProductId === currentSlide.product.id
+                      ? 'Adicionado ao carrinho'
+                      : 'Adicionar destaque ao carrinho'
+                  "
+                  title="Adicionar ao carrinho"
+                  @click="handleQuickAdd(currentSlide.product)"
+                >
+                  <Check
+                    v-if="addedProductId === currentSlide.product.id"
+                    class="h-5 w-5 text-emerald-300"
+                  />
+                  <ShoppingBag v-else class="h-5 w-5" />
+                </button>
+              </template>
+
+              <a
+                href="#catalogo"
+                class="inline-flex min-h-12 items-center gap-1.5 px-3 text-sm font-bold text-white/85 underline-offset-4 transition hover:text-white hover:underline focus-visible:underline focus-visible:outline-none"
               >
-                <ShoppingBag class="h-5 w-5" />
-              </button>
-            </template>
-
-            <a
-              href="#catalogo"
-              class="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-xs transition hover:bg-white/20"
-            >
-              <span>Ver tudo</span>
-              <ArrowRight class="h-4 w-4" />
-            </a>
+                <span>Ver tudo</span>
+                <ArrowRight class="h-4 w-4" />
+              </a>
+            </div>
           </div>
         </div>
       </div>
     </Transition>
 
-    <!-- Setas laterais (tablet/desktop; mobile usa swipe) -->
-    <template v-if="carouselSlides.length > 1">
-      <button
-        type="button"
-        class="absolute top-1/2 left-4 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-white backdrop-blur-md transition hover:bg-white/30 sm:grid"
-        aria-label="Slide anterior"
-        @click="prevSlide"
-      >
-        <ChevronLeft class="h-5 w-5" />
-      </button>
-
-      <button
-        type="button"
-        class="absolute top-1/2 right-4 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-white backdrop-blur-md transition hover:bg-white/30 sm:grid"
-        aria-label="Próximo slide"
-        @click="nextSlide"
-      >
-        <ChevronRight class="h-5 w-5" />
-      </button>
-
-      <!-- Indicadores (área de toque maior que a bolinha) -->
-      <div class="absolute inset-x-0 bottom-3 flex items-center justify-center gap-0.5">
+    <!-- Barra inferior: indicadores à esquerda + setas agrupadas à direita -->
+    <div
+      v-if="carouselSlides.length > 1"
+      class="absolute inset-x-0 bottom-5 z-20 flex items-center justify-between px-6 sm:bottom-6 sm:px-12 lg:px-16"
+    >
+      <div class="flex items-center">
         <button
           v-for="(slide, idx) in carouselSlides"
           :key="slide.id"
           type="button"
-          class="grid h-9 place-items-center px-1.5"
+          class="grid h-11 place-items-center px-1 first:pl-0"
           :aria-label="`Ir para slide ${idx + 1}: ${slide.title}`"
           :aria-current="activeSlide === idx ? 'true' : undefined"
           @click="goToSlide(idx)"
         >
           <span
-            class="block h-2.5 rounded-full transition-all duration-300"
+            class="block h-1.5 rounded-full transition-all duration-300"
             :class="
-              activeSlide === idx
-                ? 'w-8 bg-emerald-400'
-                : 'w-2.5 bg-white/40 hover:bg-white/75'
+              activeSlide === idx ? 'w-8 bg-emerald-400' : 'w-2.5 bg-white/35 hover:bg-white/65'
             "
           />
         </button>
       </div>
-    </template>
+
+      <div class="hidden items-center gap-2 sm:flex">
+        <button
+          type="button"
+          class="grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-zinc-950/45 text-white backdrop-blur-md transition hover:border-white/35 hover:bg-zinc-900/75 active:scale-95 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
+          aria-label="Slide anterior"
+          @click="prevSlide"
+        >
+          <ChevronLeft class="h-5 w-5" />
+        </button>
+
+        <button
+          type="button"
+          class="grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-zinc-950/45 text-white backdrop-blur-md transition hover:border-white/35 hover:bg-zinc-900/75 active:scale-95 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
+          aria-label="Próximo slide"
+          @click="nextSlide"
+        >
+          <ChevronRight class="h-5 w-5" />
+        </button>
+      </div>
+    </div>
   </section>
 </template>

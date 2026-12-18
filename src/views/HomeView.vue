@@ -5,19 +5,19 @@ import {
   Dumbbell,
   Flame,
   HeartPulse,
-  Search,
   ShieldCheck,
   ShoppingBag,
   Truck,
   Zap,
 } from 'lucide-vue-next'
 import { computed, onMounted, ref, watch } from 'vue'
+import CatalogFilterBar from '@/components/CatalogFilterBar.vue'
+import ContactShowcase from '@/components/ContactShowcase.vue'
+import HeroCarousel from '@/components/HeroCarousel.vue'
+import WhatsAppIcon from '@/components/WhatsAppIcon.vue'
 import { useCartStore } from '@/stores/cart'
 import { useCatalogStore } from '@/stores/catalog'
 import { formatCurrency, STORE_CONFIG } from '@/utils/format'
-import HeroCarousel from '@/components/HeroCarousel.vue'
-import ContactShowcase from '@/components/ContactShowcase.vue'
-import WhatsAppIcon from '@/components/WhatsAppIcon.vue'
 
 const catalog = useCatalogStore()
 const cart = useCartStore()
@@ -60,13 +60,20 @@ const filteredProducts = computed(() => {
       !q ||
       product.name.toLowerCase().includes(q) ||
       product.brand.toLowerCase().includes(q) ||
-      product.spec_label.toLowerCase().includes(q)
+      product.spec_label.toLowerCase().includes(q) ||
+      Boolean(product.flavors?.some((flavor) => flavor.toLowerCase().includes(q)))
 
     const matchesPrice = Number(product.price) <= maxPrice.value
 
     return matchesCategory && matchesQuery && matchesPrice
   })
 })
+
+function clearFilters() {
+  selectedCategory.value = 'todos'
+  searchQuery.value = ''
+  maxPrice.value = highestProductPrice.value
+}
 
 function selectCategoryAndScroll(slug: string) {
   selectedCategory.value = slug
@@ -125,8 +132,8 @@ const faqs = [
 </script>
 
 <template>
-  <main class="mx-auto max-w-6xl space-y-16 px-4 py-8 sm:px-6 sm:py-10">
-    <!-- SHOWCASE DOS 10 MODELOS DE HERO -->
+  <main class="mx-auto max-w-7xl space-y-16 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <!-- HERO CAROUSEL -->
     <HeroCarousel />
 
     <!-- SEÇÃO: COMPRE POR OBJETIVO -->
@@ -198,68 +205,15 @@ const faqs = [
 
     <!-- CATÁLOGO COMPLETO -->
     <section id="catalogo" class="space-y-6 scroll-mt-24">
-      <div
-        class="flex flex-col gap-4 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-2xs md:flex-row md:items-center md:justify-between"
-      >
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            class="rounded-full px-4 py-2 text-sm font-bold transition"
-            :class="
-              selectedCategory === 'todos'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200/70'
-            "
-            @click="selectedCategory = 'todos'"
-          >
-            Todos
-          </button>
-
-          <button
-            v-for="cat in catalog.categories"
-            :key="cat.id"
-            type="button"
-            class="rounded-full px-4 py-2 text-sm font-bold transition"
-            :class="
-              selectedCategory === cat.slug
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200/70'
-            "
-            @click="selectedCategory = cat.slug"
-          >
-            {{ cat.name }}
-          </button>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-4">
-          <div class="relative flex-1 sm:w-56">
-            <Search
-              class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-400"
-            />
-            <input
-              v-model="searchQuery"
-              type="search"
-              placeholder="Buscar marca ou produto..."
-              class="w-full rounded-full border border-zinc-200 bg-zinc-50 py-2 pr-4 pl-9 text-sm text-zinc-800 outline-none transition focus:border-emerald-500 focus:bg-white"
-            />
-          </div>
-
-          <div class="flex items-center gap-3">
-            <span class="text-xs font-medium text-zinc-500">Preço até</span>
-            <input
-              v-model.number="maxPrice"
-              type="range"
-              min="30"
-              :max="highestProductPrice"
-              step="5"
-              class="h-1.5 w-28 cursor-pointer accent-emerald-600"
-            />
-            <span class="min-w-20 text-right text-sm font-bold text-zinc-900">
-              {{ formatCurrency(maxPrice) }}
-            </span>
-          </div>
-        </div>
-      </div>
+      <CatalogFilterBar
+        v-model:selected-category="selectedCategory"
+        v-model:search-query="searchQuery"
+        v-model:max-price="maxPrice"
+        :categories="catalog.categories"
+        :min-limit="0"
+        :max-limit="highestProductPrice"
+        :total-count="filteredProducts.length"
+      />
 
       <div v-if="filteredProducts.length" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <article
@@ -343,19 +297,15 @@ const faqs = [
         </p>
         <button
           type="button"
-          class="mt-4 rounded-full bg-zinc-900 px-5 py-2 text-xs font-bold text-white"
-          @click="
-            selectedCategory = 'todos';
-            searchQuery = '';
-            maxPrice = highestProductPrice
-          "
+          class="mt-4 rounded-full bg-zinc-900 px-5 py-2 text-xs font-bold text-white transition hover:bg-zinc-800"
+          @click="clearFilters"
         >
           Limpar filtros
         </button>
       </div>
     </section>
 
-    <!-- NOVA SEÇÃO: DIFERENCIAIS DA LOJA -->
+    <!-- DIFERENCIAIS DA LOJA -->
     <section id="diferenciais" class="scroll-mt-24">
       <div class="grid gap-4 rounded-3xl border border-zinc-200 bg-white p-6 sm:grid-cols-3 sm:p-8">
         <div class="flex items-start gap-3.5">
@@ -403,7 +353,7 @@ const faqs = [
       </div>
     </section>
 
-    <!-- NOVA SEÇÃO: DÚVIDAS FREQUENTES (FAQ) -->
+    <!-- DÚVIDAS FREQUENTES (FAQ) -->
     <section id="duvidas" class="space-y-5 scroll-mt-24">
       <div>
         <p class="text-xs font-bold tracking-wider text-emerald-600 uppercase">
@@ -420,6 +370,7 @@ const faqs = [
         <div v-for="(item, index) in faqs" :key="item.question" class="p-5">
           <button
             type="button"
+            :aria-expanded="openFaqIndex === index"
             class="flex w-full items-center justify-between gap-4 text-left text-sm font-bold text-zinc-900 sm:text-base"
             @click="openFaqIndex = openFaqIndex === index ? null : index"
           >
