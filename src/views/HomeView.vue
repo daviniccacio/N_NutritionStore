@@ -6,12 +6,9 @@ import {
   Flame,
   HeartPulse,
   Instagram,
-  MapPin,
-  MessageCircle,
   Search,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
   Truck,
   Zap,
 } from 'lucide-vue-next'
@@ -19,6 +16,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useCartStore } from '@/stores/cart'
 import { useCatalogStore } from '@/stores/catalog'
 import { buildGeneralWhatsappUrl, formatCurrency, STORE_CONFIG } from '@/utils/format'
+import HeroCarousel from '@/components/HeroCarousel.vue'
 
 const catalog = useCatalogStore()
 const cart = useCartStore()
@@ -127,98 +125,9 @@ const instagramUrl = `https://instagram.com/${STORE_CONFIG.instagram.replace('@'
 
 <template>
   <main class="mx-auto max-w-6xl space-y-16 px-4 py-8 sm:px-6 sm:py-10">
-    <!-- HERO COM IMAGEM AMPLIADA DO PRODUTO FIXADO -->
-    <section class="overflow-hidden rounded-3xl border border-zinc-200/80 bg-zinc-50/90 shadow-xs">
-      <div class="grid items-stretch lg:grid-cols-12">
-        <div class="flex flex-col justify-center space-y-6 p-7 sm:p-10 lg:col-span-6 lg:p-12">
-          <div class="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-bold tracking-wider text-emerald-700 uppercase">
-            <Sparkles class="h-3.5 w-3.5" />
-            <span>{{ STORE_CONFIG.name }}</span>
-          </div>
-
-          <h1 class="text-4xl leading-[1.05] font-black tracking-tight text-zinc-900 sm:text-5xl lg:text-[3.25rem]">
-            Treino forte começa no
-            <span class="text-emerald-600">pote certo.</span>
-          </h1>
-
-          <p class="max-w-md text-base leading-relaxed text-zinc-600">
-            Whey, creatina, pré-treino e consumíveis originais. Monte seu carrinho aqui e feche direto pelo WhatsApp.
-          </p>
-
-          <div class="flex flex-wrap items-center gap-3 pt-1">
-            <a
-              href="#catalogo"
-              class="group inline-flex items-center gap-3 rounded-full bg-zinc-900 py-2.5 pr-3 pl-6 text-sm font-semibold text-white transition hover:bg-zinc-800 active:scale-[0.98]"
-            >
-              <span>Ver produtos</span>
-              <span class="grid h-8 w-8 place-items-center rounded-full bg-emerald-600 text-white transition group-hover:-rotate-45">
-                <ArrowRight class="h-4 w-4" />
-              </span>
-            </a>
-
-            <a
-              :href="whatsappUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-5 py-3 text-sm font-semibold text-zinc-800 transition hover:border-zinc-300 hover:bg-zinc-100"
-            >
-              <MessageCircle class="h-4 w-4 text-emerald-600" />
-              <span>Falar no WhatsApp</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- ÁREA AMPLIADA DA IMAGEM DO DESTAQUE -->
-        <div
-          v-if="catalog.heroProduct"
-          class="relative flex min-h-96 items-center justify-center bg-linear-to-br from-emerald-50/70 via-white to-zinc-100 p-4 sm:p-6 lg:col-span-6 lg:min-h-125"
-        >
-          <RouterLink
-            :to="`/produto/${catalog.heroProduct.slug}`"
-            class="group relative block h-full min-h-88 w-full overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-md lg:min-h-112"
-          >
-            <img
-              :src="catalog.heroProduct.image_url"
-              :alt="catalog.heroProduct.name"
-              class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-            />
-
-            <div class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/75 via-black/30 to-transparent p-5 sm:p-6">
-              <div class="flex flex-wrap items-end justify-between gap-3">
-                <div class="space-y-1">
-                  <span
-                    v-if="catalog.heroProduct.badge"
-                    class="inline-block rounded-full bg-emerald-500 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-white uppercase"
-                  >
-                    {{ catalog.heroProduct.badge }}
-                  </span>
-                  <p class="text-lg font-extrabold text-white sm:text-xl">
-                    {{ catalog.heroProduct.name }}
-                  </p>
-                  <p class="text-xs font-medium text-zinc-200">
-                    {{ catalog.heroProduct.brand }} · {{ catalog.heroProduct.spec_label }}
-                  </p>
-                </div>
-
-                <div class="flex items-center gap-2">
-                  <span class="rounded-full bg-emerald-600 px-4 py-2 text-sm font-black text-white shadow-sm">
-                    {{ formatCurrency(catalog.heroProduct.price) }}
-                  </span>
-                  <button
-                    type="button"
-                    class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-zinc-900 shadow-sm transition hover:bg-emerald-50 hover:text-emerald-700"
-                    title="Adicionar destaque ao carrinho"
-                    @click.prevent="cart.addItem(catalog.heroProduct)"
-                  >
-                    <ShoppingBag class="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </RouterLink>
-        </div>
-      </div>
-    </section>
+    <!-- SHOWCASE DOS 10 MODELOS DE HERO -->
+    <HeroCarousel 
+    />
 
     <!-- NOVA SEÇÃO: COMPRE POR OBJETIVO -->
     <section id="objetivos" class="space-y-5 scroll-mt-24">
@@ -227,7 +136,7 @@ const instagramUrl = `https://instagram.com/${STORE_CONFIG.instagram.replace('@'
           <p class="text-xs font-bold tracking-wider text-emerald-600 uppercase">
             Escolha rápida
           </p>
-          <h2 class="text-2xl font-black tracking-tight text-zinc-900">
+          <h2 class="text-2xl font-extrabold tracking-tight text-zinc-900">
             Compre pelo seu objetivo
           </h2>
         </div>
@@ -245,7 +154,9 @@ const instagramUrl = `https://instagram.com/${STORE_CONFIG.instagram.replace('@'
           @click="selectCategoryAndScroll(obj.categorySlug)"
         >
           <div class="flex items-start justify-between">
-            <span class="grid h-11 w-11 place-items-center rounded-xl bg-emerald-50 text-emerald-600 transition group-hover:bg-emerald-600 group-hover:text-white">
+            <span
+              class="grid h-11 w-11 place-items-center rounded-xl bg-emerald-50 text-emerald-600 transition group-hover:bg-emerald-600 group-hover:text-white"
+            >
               <component :is="obj.icon" class="h-5 w-5" />
             </span>
             <span class="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-600">
@@ -256,7 +167,9 @@ const instagramUrl = `https://instagram.com/${STORE_CONFIG.instagram.replace('@'
           <div class="mt-5 space-y-1">
             <div class="flex items-center justify-between">
               <h3 class="text-base font-extrabold text-zinc-900">{{ obj.title }}</h3>
-              <ArrowRight class="h-4 w-4 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-600" />
+              <ArrowRight
+                class="h-4 w-4 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-600"
+              />
             </div>
             <p class="text-xs leading-relaxed text-zinc-500">
               {{ obj.subtitle }}
@@ -268,11 +181,13 @@ const instagramUrl = `https://instagram.com/${STORE_CONFIG.instagram.replace('@'
 
     <!-- CATÁLOGO COMPLETO -->
     <section id="catalogo" class="space-y-6 scroll-mt-24">
-      <div class="flex flex-col gap-4 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-2xs md:flex-row md:items-center md:justify-between">
+      <div
+        class="flex flex-col gap-4 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-2xs md:flex-row md:items-center md:justify-between"
+      >
         <div class="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            class="rounded-full px-4 py-2 text-sm font-semibold transition"
+            class="rounded-full px-4 py-2 text-sm font-bold transition"
             :class="
               selectedCategory === 'todos'
                 ? 'bg-emerald-600 text-white shadow-xs'
@@ -287,7 +202,7 @@ const instagramUrl = `https://instagram.com/${STORE_CONFIG.instagram.replace('@'
             v-for="cat in catalog.categories"
             :key="cat.id"
             type="button"
-            class="rounded-full px-4 py-2 text-sm font-semibold transition"
+            class="rounded-full px-4 py-2 text-sm font-bold transition"
             :class="
               selectedCategory === cat.slug
                 ? 'bg-emerald-600 text-white shadow-xs'
@@ -301,7 +216,9 @@ const instagramUrl = `https://instagram.com/${STORE_CONFIG.instagram.replace('@'
 
         <div class="flex flex-wrap items-center gap-4">
           <div class="relative flex-1 sm:w-56">
-            <Search class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <Search
+              class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-400"
+            />
             <input
               v-model="searchQuery"
               type="search"
@@ -370,13 +287,10 @@ const instagramUrl = `https://instagram.com/${STORE_CONFIG.instagram.replace('@'
 
           <div class="space-y-3 px-4 pb-4">
             <div class="flex items-baseline gap-2">
-              <span class="text-lg font-black text-zinc-900">
+              <span class="text-lg font-extrabold text-zinc-900">
                 {{ formatCurrency(product.price) }}
               </span>
-              <span
-                v-if="product.original_price"
-                class="text-xs text-zinc-400 line-through"
-              >
+              <span v-if="product.original_price" class="text-xs text-zinc-400 line-through">
                 {{ formatCurrency(product.original_price) }}
               </span>
             </div>
@@ -393,7 +307,7 @@ const instagramUrl = `https://instagram.com/${STORE_CONFIG.instagram.replace('@'
 
               <RouterLink
                 :to="`/produto/${product.slug}`"
-                class="rounded-xl border border-zinc-200 px-3 py-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50"
+                class="rounded-xl border border-zinc-200 px-3 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-50"
               >
                 Detalhes
               </RouterLink>
@@ -452,8 +366,12 @@ const instagramUrl = `https://instagram.com/${STORE_CONFIG.instagram.replace('@'
         </div>
 
         <div class="flex items-start gap-3.5">
-          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-600">
-            <MessageCircle class="h-5 w-5" />
+          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-[#25D366]">
+            <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" class="h-5 w-5">
+              <path
+                d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.256.59 4.46 1.71 6.402L3.1 28.8l6.584-1.726a12.74 12.74 0 0 0 6.32 1.674h.006c7.058 0 12.796-5.74 12.796-12.8a12.72 12.72 0 0 0-3.75-9.05A12.71 12.71 0 0 0 16.004 3.2zm0 23.386h-.004a10.58 10.58 0 0 1-5.394-1.478l-.388-.23-3.908 1.024 1.044-3.81-.252-.402a10.566 10.566 0 0 1-1.622-5.642c0-5.844 4.756-10.6 10.604-10.6a10.53 10.53 0 0 1 7.496 3.106 10.53 10.53 0 0 1 3.102 7.498c0 5.846-4.756 10.534-10.68 10.534zm5.816-7.942c-.318-.16-1.886-.93-2.178-1.036-.292-.106-.504-.16-.716.16-.212.318-.822 1.036-1.008 1.248-.186.212-.372.238-.69.08-.318-.16-1.344-.496-2.56-1.58-.946-.844-1.586-1.886-1.772-2.204-.186-.318-.02-.49.14-.648.144-.142.318-.372.478-.558.16-.186.212-.318.318-.53.106-.212.054-.398-.026-.558-.08-.16-.716-1.726-.982-2.364-.258-.62-.52-.536-.716-.546l-.61-.01c-.212 0-.558.08-.85.398-.292.318-1.114 1.088-1.114 2.654s1.14 3.078 1.3 3.29c.16.212 2.244 3.426 5.436 4.804.76.328 1.352.524 1.814.67.762.242 1.456.208 2.004.126.612-.092 1.886-.77 2.152-1.514.266-.744.266-1.382.186-1.514-.08-.132-.292-.212-.61-.372z"
+              />
+            </svg>
           </span>
           <div>
             <h3 class="text-sm font-extrabold text-zinc-900">Atendimento Direto</h3>
@@ -471,7 +389,7 @@ const instagramUrl = `https://instagram.com/${STORE_CONFIG.instagram.replace('@'
         <p class="text-xs font-bold tracking-wider text-emerald-600 uppercase">
           Tire suas dúvidas
         </p>
-        <h2 class="text-2xl font-black tracking-tight text-zinc-900">
+        <h2 class="text-2xl font-extrabold tracking-tight text-zinc-900">
           Perguntas frequentes
         </h2>
       </div>
@@ -489,10 +407,7 @@ const instagramUrl = `https://instagram.com/${STORE_CONFIG.instagram.replace('@'
               :class="openFaqIndex === index ? 'rotate-180 text-emerald-600' : ''"
             />
           </button>
-          <p
-            v-if="openFaqIndex === index"
-            class="mt-2.5 text-sm leading-relaxed text-zinc-600"
-          >
+          <p v-if="openFaqIndex === index" class="mt-2.5 text-sm leading-relaxed text-zinc-600">
             {{ item.answer }}
           </p>
         </div>
@@ -508,7 +423,7 @@ const instagramUrl = `https://instagram.com/${STORE_CONFIG.instagram.replace('@'
         <p class="text-xs font-bold tracking-wider text-emerald-400 uppercase">
           Atendimento rápido
         </p>
-        <h2 class="text-2xl font-black tracking-tight sm:text-3xl">
+        <h2 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
           Dúvida sobre qual suplemento escolher?
         </h2>
         <p class="text-sm text-zinc-300">
@@ -521,16 +436,20 @@ const instagramUrl = `https://instagram.com/${STORE_CONFIG.instagram.replace('@'
           :href="whatsappUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-6 py-3 text-sm font-bold text-zinc-950 transition hover:bg-emerald-400"
+          class="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-extrabold text-white transition hover:bg-[#20bd5a]"
         >
-          <MessageCircle class="h-4 w-4" />
+          <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" class="h-5 w-5 shrink-0">
+            <path
+              d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.256.59 4.46 1.71 6.402L3.1 28.8l6.584-1.726a12.74 12.74 0 0 0 6.32 1.674h.006c7.058 0 12.796-5.74 12.796-12.8a12.72 12.72 0 0 0-3.75-9.05A12.71 12.71 0 0 0 16.004 3.2zm0 23.386h-.004a10.58 10.58 0 0 1-5.394-1.478l-.388-.23-3.908 1.024 1.044-3.81-.252-.402a10.566 10.566 0 0 1-1.622-5.642c0-5.844 4.756-10.6 10.604-10.6a10.53 10.53 0 0 1 7.496 3.106 10.53 10.53 0 0 1 3.102 7.498c0 5.846-4.756 10.534-10.68 10.534zm5.816-7.942c-.318-.16-1.886-.93-2.178-1.036-.292-.106-.504-.16-.716.16-.212.318-.822 1.036-1.008 1.248-.186.212-.372.238-.69.08-.318-.16-1.344-.496-2.56-1.58-.946-.844-1.586-1.886-1.772-2.204-.186-.318-.02-.49.14-.648.144-.142.318-.372.478-.558.16-.186.212-.318.318-.53.106-.212.054-.398-.026-.558-.08-.16-.716-1.726-.982-2.364-.258-.62-.52-.536-.716-.546l-.61-.01c-.212 0-.558.08-.85.398-.292.318-1.114 1.088-1.114 2.654s1.14 3.078 1.3 3.29c.16.212 2.244 3.426 5.436 4.804.76.328 1.352.524 1.814.67.762.242 1.456.208 2.004.126.612-.092 1.886-.77 2.152-1.514.266-.744.266-1.382.186-1.514-.08-.132-.292-.212-.61-.372z"
+            />
+          </svg>
           <span>Chamar no WhatsApp</span>
         </a>
         <a
           :href="instagramUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 rounded-full border border-zinc-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800"
+          class="inline-flex items-center gap-2 rounded-full border border-zinc-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-zinc-800"
         >
           <Instagram class="h-4 w-4" />
           <span>Instagram</span>
