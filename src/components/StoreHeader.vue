@@ -59,7 +59,7 @@ watch(
   () => route.fullPath,
   () => {
     requestAnimationFrame(updateActiveSection)
-  }
+  },
 )
 
 onMounted(() => {
@@ -83,27 +83,32 @@ onUnmounted(() => {
         : 'border-b border-zinc-200/60 bg-white/85 backdrop-blur-md'
     "
   >
-    <div class="mx-auto flex h-18 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <div
+      class="flex h-18 w-full items-center justify-between px-4 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4 lg:px-10"
+    >
       <!-- LOGO OFICIAL -->
       <RouterLink
         to="/"
-        class="group flex items-center gap-2.5 focus:outline-none"
+        class="group flex shrink-0 items-center gap-2.5 justify-self-start focus:outline-none"
         @click="activeSection = ''"
       >
         <img
-          src="/images/nutrition_logo.jpg"
+          src="/images/logo-nutrition.png"
           :alt="STORE_CONFIG.name"
-          class="h-12 w-auto object-contain mix-blend-multiply transition-transform duration-200 group-hover:scale-[1.03] sm:h-14"
+          class="h-12 w-auto origin-left scale-120 object-contain mix-blend-multiply transition-transform duration-200 group-hover:scale-125 sm:h-14"
         />
       </RouterLink>
 
-      <!-- NAVEGAÇÃO COM SUBLINHADO ANIMADO (SEM BORDA) -->
-      <nav aria-label="Navegação principal" class="hidden items-center gap-8 md:flex">
+      <!-- NAVEGAÇÃO COM SUBLINHADO ANIMADO (CENTRALIZADA) -->
+      <nav
+        aria-label="Navegação principal"
+        class="hidden items-center gap-7 justify-self-center md:flex lg:gap-10"
+      >
         <a
           v-for="item in navItems"
           :key="item.id"
           :href="item.href"
-          class="group relative py-2 text-[15px] font-extrabold tracking-tight transition-colors duration-200 focus:outline-none"
+          class="group relative py-2 text-[15px] font-extrabold tracking-tight whitespace-nowrap transition-colors duration-200 focus:outline-none"
           :class="
             activeSection === item.id
               ? 'text-emerald-600'
@@ -124,10 +129,10 @@ onUnmounted(() => {
       </nav>
 
       <!-- AÇÕES: CARRINHO + WHATSAPP OFICIAL -->
-      <div class="flex items-center gap-2.5">
+      <div class="flex shrink-0 items-center gap-3 justify-self-end">
         <button
           type="button"
-          class="relative inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-2 text-sm font-extrabold text-zinc-800 transition hover:border-zinc-300 hover:bg-zinc-50 active:scale-[0.98]"
+          class="relative inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-2 text-sm font-extrabold whitespace-nowrap text-zinc-800 transition hover:border-zinc-300 hover:bg-zinc-50 active:scale-[0.98]"
           @click="cart.isOpen = true"
         >
           <ShoppingBag class="h-4 w-4 text-emerald-600" />
@@ -144,7 +149,7 @@ onUnmounted(() => {
           :href="generalWhatsappUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#20bd5a] active:scale-[0.98]"
+          class="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-sm font-extrabold whitespace-nowrap text-white shadow-xs transition hover:bg-[#20bd5a] active:scale-[0.98]"
         >
           <svg
             viewBox="0 0 32 32"
