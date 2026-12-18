@@ -118,7 +118,7 @@ onUnmounted(() => {
         >
           <span>{{ item.label }}</span>
           <span
-            class="absolute bottom-0 left-0 h-[3px] w-full origin-center rounded-full bg-emerald-600 transition-transform duration-300 ease-out"
+            class="absolute bottom-0 left-0 h-0.75 w-full origin-center rounded-full bg-emerald-600 transition-transform duration-300 ease-out"
             :class="
               activeSection === item.id
                 ? 'scale-x-100'
