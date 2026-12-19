@@ -272,8 +272,7 @@ const faqs = [
                 class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700 active:scale-[0.98]"
                 @click="cart.addItem(product)"
               >
-                <ShoppingBag class="h-3.5 w-3.5" />
-                <span>+ Carrinho</span>
+                <span class="flex flex-row justify-center items-center gap-2"><ShoppingBag class="h-3.5 w-3.5" />Carrinho</span>
               </button>
 
               <RouterLink

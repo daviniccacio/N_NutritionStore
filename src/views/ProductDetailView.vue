@@ -69,11 +69,44 @@ const subtotal = computed(() => {
   return Number(product.value.price) * quantity.value
 })
 
-const hasFreeShipping = computed(() => subtotal.value >= STORE_CONFIG.freeShippingMin)
+const projectedCartTotal = computed(() => cart.subtotal + subtotal.value)
 
-const remainingForFreeShipping = computed(() =>
-  Math.max(0, STORE_CONFIG.freeShippingMin - subtotal.value),
-)
+const freeShippingStatus = computed(() => {
+  const min = Number(STORE_CONFIG.freeShippingMin)
+  const missingAfterAdd = Math.max(0, Number((min - projectedCartTotal.value).toFixed(2)))
+
+  // 1. O carrinho já atingiu o mínimo antes mesmo desta adição
+  if (cart.subtotal >= min) {
+    return {
+      unlocked: true,
+      title: 'Frete grátis liberado no carrinho',
+      message: 'Seu pedido já atingiu o mínimo (ou retire sem custo).',
+    }
+  }
+
+  // 2. Somando a escolha atual ao carrinho, bate o mínimo
+  if (missingAfterAdd === 0) {
+    return {
+      unlocked: true,
+      title:
+        cart.subtotal > 0 ? 'Frete grátis garantido nesta adição' : 'Frete grátis liberado na região',
+      message:
+        cart.subtotal > 0
+          ? `Você já tem ${formatCurrency(cart.subtotal)} no carrinho. Adicionando mais esta escolha, libera frete grátis.`
+          : 'Com essa quantidade, você já ganha frete grátis (ou retire sem custo).',
+    }
+  }
+
+  // 3. Ainda falta valor para atingir o frete grátis
+  return {
+    unlocked: false,
+    title: 'Entrega rápida ou retirada',
+    message:
+      cart.subtotal > 0
+        ? `No carrinho: ${formatCurrency(cart.subtotal)}. Somando esta escolha, faltam ${formatCurrency(missingAfterAdd)} para frete grátis.`
+        : `Levando esta escolha, faltam ${formatCurrency(missingAfterAdd)} para frete grátis (ou retire sem custo).`,
+  }
+})
 
 // Sugestões de compras: prioriza a mesma categoria e completa com outros ativos (até 4)
 const relatedProducts = computed(() => {
@@ -172,7 +205,9 @@ function addToCart() {
               </span>
             </div>
 
-            <h1 class="text-2xl font-black tracking-tight text-zinc-900 sm:text-3xl xl:text-[2rem] xl:leading-tight">
+            <h1
+              class="text-2xl font-black tracking-tight text-zinc-900 sm:text-3xl xl:text-[2rem] xl:leading-tight"
+            >
               {{ product.name }}
             </h1>
 
@@ -271,22 +306,12 @@ function addToCart() {
                 <div class="space-y-0.5">
                   <p
                     class="text-sm font-extrabold"
-                    :class="hasFreeShipping ? 'text-emerald-700' : 'text-zinc-900'"
+                    :class="freeShippingStatus.unlocked ? 'text-emerald-700' : 'text-zinc-900'"
                   >
-                    {{
-                      hasFreeShipping
-                        ? 'Frete grátis liberado na região'
-                        : 'Entrega rápida ou retirada'
-                    }}
+                    {{ freeShippingStatus.title }}
                   </p>
                   <p class="text-xs leading-relaxed text-zinc-500">
-                    <template v-if="hasFreeShipping">
-                      Ou opte por retirada rápida sem custo.
-                    </template>
-                    <template v-else>
-                      Faltam {{ formatCurrency(remainingForFreeShipping) }} para frete grátis (ou
-                      retire sem custo).
-                    </template>
+                    {{ freeShippingStatus.message }}
                   </p>
                 </div>
               </div>

@@ -4,6 +4,14 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import type { CartItem, DeliveryMethod, PaymentMethod, Product } from '@/types/store'
 import { buildCartWhatsappUrl, STORE_CONFIG } from '@/utils/format'
 
+export interface AddedToastPayload {
+  nonce: number
+  name: string
+  imageUrl?: string
+  flavor?: string
+  quantityAdded: number
+}
+
 const CART_STORAGE_KEY = 'nutrition_cart_v1'
 
 function loadCart(): CartItem[] {
@@ -30,6 +38,13 @@ export const useCartStore = defineStore('cart', () => {
   const paymentMethod = ref<PaymentMethod>('Pix')
   const sending = ref(false)
 
+  const addedToast = ref<AddedToastPayload | null>(null)
+  let toastNonce = 0
+
+  function clearAddedToast() {
+    addedToast.value = null
+  }
+
   watch(
     items,
     (value) => {
@@ -39,23 +54,23 @@ export const useCartStore = defineStore('cart', () => {
         // ignora erro de storage
       }
     },
-    { deep: true }
+    { deep: true },
   )
 
   const totalItems = computed(() =>
-    items.value.reduce((acc, item) => acc + Number(item.quantity || 1), 0)
+    items.value.reduce((acc, item) => acc + Number(item.quantity || 1), 0),
   )
 
   const subtotal = computed(() =>
-    items.value.reduce((acc, item) => acc + Number(item.price) * Number(item.quantity), 0)
+    items.value.reduce((acc, item) => acc + Number(item.price) * Number(item.quantity), 0),
   )
 
   const remainingForFreeShipping = computed(() =>
-    Math.max(0, STORE_CONFIG.freeShippingMin - subtotal.value)
+    Math.max(0, STORE_CONFIG.freeShippingMin - subtotal.value),
   )
 
   const freeShippingProgress = computed(() =>
-    Math.min(100, Math.round((subtotal.value / STORE_CONFIG.freeShippingMin) * 100))
+    Math.min(100, Math.round((subtotal.value / STORE_CONFIG.freeShippingMin) * 100)),
   )
 
   function addItem(product: Product, selectedFlavor?: string, quantity = 1) {
@@ -80,7 +95,13 @@ export const useCartStore = defineStore('cart', () => {
       })
     }
 
-    isOpen.value = true
+    addedToast.value = {
+      nonce: ++toastNonce,
+      name: product.name,
+      imageUrl: product.image_url,
+      flavor: flavor !== 'Padrão' ? flavor : undefined,
+      quantityAdded: quantity,
+    }
   }
 
   function updateQuantity(key: string, delta: number) {
@@ -101,6 +122,7 @@ export const useCartStore = defineStore('cart', () => {
 
   function clearCart() {
     items.value = []
+    clearAddedToast()
   }
 
   async function checkoutToWhatsapp() {
@@ -150,6 +172,7 @@ export const useCartStore = defineStore('cart', () => {
     address,
     paymentMethod,
     sending,
+    addedToast,
     totalItems,
     subtotal,
     remainingForFreeShipping,
@@ -158,6 +181,7 @@ export const useCartStore = defineStore('cart', () => {
     updateQuantity,
     removeItem,
     clearCart,
+    clearAddedToast,
     checkoutToWhatsapp,
   }
 })

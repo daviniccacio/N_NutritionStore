@@ -184,9 +184,9 @@ const whatsappUrl = buildGeneralWhatsappUrl()
   <section
     v-if="isLoadingInitial"
     aria-label="Carregando destaques"
-    class="min-h-[480px] animate-pulse rounded-3xl bg-zinc-900/90 p-6 sm:min-h-[540px] sm:p-12 lg:min-h-[580px] lg:p-16"
+    class="min-h-120 animate-pulse rounded-3xl bg-zinc-900/90 p-6 sm:min-h-135 sm:p-12 lg:min-h-145 lg:p-16"
   >
-    <div class="flex h-full min-h-[380px] max-w-xl flex-col justify-end gap-5 sm:justify-center">
+    <div class="flex h-full min-h-95 max-w-xl flex-col justify-end gap-5 sm:justify-center">
       <div class="h-6 w-36 rounded-full bg-white/10" />
       <div class="h-12 w-4/5 rounded-xl bg-white/15 sm:h-14" />
       <div class="h-5 w-2/3 rounded-lg bg-white/10" />
@@ -204,7 +204,7 @@ const whatsappUrl = buildGeneralWhatsappUrl()
     aria-roledescription="carousel"
     aria-label="Destaques da loja"
     tabindex="0"
-    class="group relative min-h-[480px] touch-pan-y overflow-hidden rounded-3xl bg-zinc-950 shadow-sm outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 sm:min-h-[540px] lg:min-h-[580px]"
+    class="group relative min-h-120 touch-pan-y overflow-hidden rounded-3xl bg-zinc-950 shadow-sm outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 sm:min-h-135 lg:min-h-145"
     @mouseenter="isPaused = true"
     @mouseleave="isPaused = false"
     @focusin="isPaused = true"
@@ -225,7 +225,7 @@ const whatsappUrl = buildGeneralWhatsappUrl()
     >
       <div
         :key="currentSlide.id"
-        class="relative min-h-[480px] sm:min-h-[540px] lg:min-h-[580px]"
+        class="relative min-h-120 sm:min-h-135 lg:min-h-145"
       >
         <img
           v-if="currentSlide.image"
@@ -244,7 +244,7 @@ const whatsappUrl = buildGeneralWhatsappUrl()
 
         <!-- Conteúdo com respiro vertical e lateral -->
         <div
-          class="relative z-10 flex min-h-[480px] flex-col justify-end px-6 pt-16 pb-20 sm:min-h-[540px] sm:justify-center sm:px-12 sm:pt-16 sm:pb-24 lg:min-h-[580px] lg:px-16"
+          class="relative z-10 flex min-h-120 flex-col justify-end px-6 pt-16 pb-20 sm:min-h-135 sm:justify-center sm:px-12 sm:pt-16 sm:pb-24 lg:min-h-145 lg:px-16"
         >
           <div class="max-w-xl space-y-6">
             <span
